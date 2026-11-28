@@ -1,0 +1,6 @@
+{
+  "name": "Шашечный тактик — Антология Цукерника",
+  "description": "Интерактивный тренажёр комбинаций в русских шашках по антологии Цукерника и классическим сборникам (2 380+ задач).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
