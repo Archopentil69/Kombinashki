@@ -12,6 +12,7 @@
   <script src="./puzzles_data.js" onerror="/* puzzles_data.js не найден — используем IndexedDB или демо-набор */"></script>
   <script src="./idf780_data.js" onerror="/* idf780_data.js не найден */"></script>
   <script src="./courses_data.js" onerror="/* courses_data.js не найден */"></script>
+  <script src="./course_naumik_parchuk.js" onerror="/* course_naumik_parchuk.js не найден */"></script>
   <style>
     /* ======================================================================
        ДИЗАЙН-СИСТЕМА: МИНИМАЛИСТИЧНЫЙ МОНОХРОМНЫЙ DARK-SLATE
@@ -72,6 +73,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scrollbar-gutter: stable;
     }
 
     html, body {
@@ -270,6 +275,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-width: 0;
     }
 
     .board-frame {
@@ -352,8 +358,8 @@
 
     .board-grid {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
       width: 100%;
       height: 100%;
     }
@@ -686,6 +692,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
     .puzzle-header-top {
@@ -3015,7 +3022,8 @@
         margin-bottom: 4px;
       }
       #tab-learn .board-wrapper {
-        width: min(100%, calc(100dvh - 340px));
+        width: min(100%, calc(100vh - 340px));
+        width: min(100%, calc(100svh - 340px));
         max-width: 100%;
         margin: 4px auto;
         border-radius: 8px;
@@ -3044,6 +3052,39 @@
     /* ======================================================================
        ВКЛАДКА: ОБУЧЕНИЕ (ИНТЕРАКТИВНЫЕ КНИГИ И ДЕБЮТНЫЕ КУРСЫ)
        ====================================================================== */
+    #tab-learn {
+      overflow-anchor: none;
+    }
+    #tab-learn .card,
+    #tab-learn .learn-tree-body,
+    #tab-learn .learn-comment-text {
+      overflow-anchor: none;
+      min-width: 0;
+    }
+    #tab-learn .board-topbar {
+      flex-wrap: nowrap;
+      min-height: 24px;
+    }
+    #tab-learn .turn-indicator {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    #learnTurnLabel {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #learnPlyBadge {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    @media (min-width: 961px) and (min-height: 800px) {
+      #tab-learn .board-column {
+        position: sticky;
+        top: 74px;
+      }
+    }
     .learn-top-strip {
       display: flex;
       align-items: center;
@@ -3060,22 +3101,26 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+      flex: 1 1 0;
       min-width: 0;
     }
     .learn-book-kicker {
       font-size: 12px;
+      line-height: 1.35;
       color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .learn-book-title {
       font-size: 17px;
       font-weight: 700;
       color: var(--text);
       line-height: 1.25;
-      text-wrap: balance;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .learn-mode-seg {
       display: inline-flex;
@@ -3499,8 +3544,127 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       width: 100%;
+      min-width: 0;
+    }
+    @media (max-width: 560px) {
+      .learn-top-head {
+        flex-wrap: wrap;
+      }
+      .learn-book-meta {
+        flex: 1 1 100%;
+      }
+    }
+    .learn-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .learn-book-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .learn-book-switch-btn:hover {
+      background: var(--surface-hover);
+      border-color: rgba(63, 185, 80, 0.55);
+    }
+    .learn-book-count-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(46, 160, 67, 0.16);
+      color: #7ee787;
+      border: 1px solid rgba(46, 160, 67, 0.35);
+    }
+    .learn-book-meta.is-clickable {
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 2px 6px;
+      margin: -2px -6px;
+      transition: background 0.14s ease;
+    }
+    .learn-book-meta.is-clickable:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .learn-lessons-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 60px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .learn-chapter-search-wrap {
+      position: relative;
+      flex: 0 0 195px;
+      min-width: 150px;
+      display: flex;
+      align-items: center;
+    }
+    .learn-chapter-search {
+      width: 100%;
+      height: 40px;
+      padding: 0 28px 0 30px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+    .learn-chapter-search::placeholder {
+      color: var(--dim);
+    }
+    .learn-chapter-search:focus {
+      border-color: rgba(63, 185, 80, 0.55);
+    }
+    .learn-chapter-search-ico {
+      position: absolute;
+      left: 9px;
+      color: var(--dim);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .learn-chapter-search-clear {
+      position: absolute;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .learn-chapter-search-clear.visible {
+      display: inline-flex;
+    }
+    .learn-chapter-search-clear:hover {
+      color: var(--text);
+      background: var(--surface-hover);
     }
     .learn-lesson-tabs {
       display: flex;
@@ -3509,10 +3673,302 @@
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: thin;
-      width: 100%;
-      padding: 10px 0 4px;
-      border-top: 1px solid var(--border);
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 0 4px;
       -webkit-overflow-scrolling: touch;
+    }
+    .learn-lesson-empty {
+      display: flex;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+    @media (max-width: 720px) {
+      .learn-lessons-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .learn-chapter-search-wrap {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+      .learn-head-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    /* Модальное окно «Библиотека книг» (масштабируемо на 2..50+ книг) */
+    .learn-lib-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: rgba(6, 9, 14, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .learn-lib-modal.open {
+      display: flex;
+    }
+    .learn-lib-dialog {
+      width: 100%;
+      max-width: 820px;
+      max-height: min(86vh, 760px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .learn-lib-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .learn-lib-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .learn-lib-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .learn-lib-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .learn-lib-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .learn-lib-close:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .learn-lib-search-row {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 17, 22, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .learn-lib-search-box {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .learn-lib-search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 34px 0 36px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .learn-lib-search-input:focus {
+      border-color: rgba(63, 185, 80, 0.65);
+    }
+    .learn-lib-search-ico {
+      position: absolute;
+      left: 11px;
+      color: var(--muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .learn-lib-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .learn-lib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .learn-lib-modal {
+        padding: 10px;
+      }
+      .learn-lib-grid {
+        grid-template-columns: 1fr;
+      }
+      .learn-lib-head, .learn-lib-search-row, .learn-lib-body {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+    .learn-lib-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid #58a6ff;
+      border-radius: 11px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .learn-lib-card[data-accent="0"] { border-left-color: #3fb950; }
+    .learn-lib-card[data-accent="1"] { border-left-color: #58a6ff; }
+    .learn-lib-card[data-accent="2"] { border-left-color: #e3b341; }
+    .learn-lib-card[data-accent="3"] { border-left-color: #bc8cff; }
+    .learn-lib-card.is-active {
+      border-color: rgba(63, 185, 80, 0.55);
+      border-left-color: #3fb950;
+      background: rgba(46, 160, 67, 0.06);
+    }
+    .learn-lib-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .learn-lib-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .learn-lib-card-authors {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .learn-lib-active-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(46, 160, 67, 0.18);
+      border: 1px solid rgba(46, 160, 67, 0.45);
+      color: #7ee787;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .learn-lib-card-desc {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #b7c4d3;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .learn-lib-card-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .learn-lib-prog-track {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .learn-lib-prog-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 99px;
+    }
+    .learn-lib-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .learn-lib-card-actions .btn {
+      min-height: 33px;
+      padding: 0 11px;
+      font-size: 12.5px;
+    }
+    .learn-lib-toc {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .learn-lib-toc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .learn-lib-toc-item:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .learn-lib-toc-item.is-cur {
+      border-color: rgba(63, 185, 80, 0.55);
+      background: rgba(46, 160, 67, 0.1);
+    }
+    .learn-lib-toc-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .learn-lib-toc-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .learn-lesson-tab {
       display: flex;
@@ -4367,16 +4823,33 @@
     <section id="tab-learn" class="tab-panel">
       <div class="learn-top-strip">
         <div class="learn-top-head">
-          <div class="learn-book-meta">
+          <div class="learn-book-meta is-clickable" id="btnLearnBookMetaTrigger" role="button" tabindex="0" title="Нажмите, чтобы выбрать другую книгу из библиотеки">
             <div class="learn-book-kicker" id="learnCourseMeta">Курс шашечных дебютов · В. С. Литвинович, Н. Н. Негра (1985) · Кол · Стр. 5–38</div>
             <div class="learn-book-title" id="learnLessonTitle">Кол: все 4 системы, варианты и партии</div>
           </div>
-          <div class="learn-mode-seg" role="group" aria-label="Режим обучения">
-            <button class="learn-mode-btn active" id="btnLearnModeStudy" data-lmode="study">Изучение</button>
-            <button class="learn-mode-btn" id="btnLearnModeQuiz" data-lmode="quiz">Закрепление</button>
+          <div class="learn-head-actions">
+            <button type="button" class="learn-book-switch-btn" id="btnLearnOpenLibrary" title="Открыть библиотеку книг и курсов">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              <span>Книги</span>
+              <span class="learn-book-count-badge" id="learnLibCount">2</span>
+              <span aria-hidden="true" style="color:var(--muted);font-size:11px;">▾</span>
+            </button>
+            <div class="learn-mode-seg" role="group" aria-label="Режим обучения">
+              <button class="learn-mode-btn active" id="btnLearnModeStudy" data-lmode="study">Изучение</button>
+              <button class="learn-mode-btn" id="btnLearnModeQuiz" data-lmode="quiz">Закрепление</button>
+            </div>
           </div>
         </div>
-        <div class="learn-lesson-tabs" id="learnLessonTabs" role="tablist" aria-label="Выбор главы учебника"></div>
+        <div class="learn-lessons-bar">
+          <div class="learn-chapter-search-wrap">
+            <span class="learn-chapter-search-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="text" class="learn-chapter-search" id="learnChapterSearch" placeholder="Фильтр глав…" autocomplete="off" aria-label="Поиск главы в текущей книге" />
+            <button type="button" class="learn-chapter-search-clear" id="learnChapterSearchClear" aria-label="Очистить фильтр">×</button>
+          </div>
+          <div class="learn-lesson-tabs" id="learnLessonTabs" role="tablist" aria-label="Выбор главы учебника"></div>
+        </div>
       </div>
 
       <div class="solver-layout">
@@ -4813,6 +5286,29 @@
       <button class="duo-term-pop-close" id="duoTermPopClose" type="button" aria-label="Закрыть">×</button>
     </div>
     <div class="duo-term-pop-body" id="duoTermPopBody"></div>
+  </div>
+
+  <!-- Модальное окно «Библиотека книг» -->
+  <div class="learn-lib-modal" id="learnLibraryModal" role="dialog" aria-modal="true" aria-labelledby="learnLibTitle" aria-hidden="true">
+    <div class="learn-lib-dialog">
+      <div class="learn-lib-head">
+        <div class="learn-lib-title-wrap">
+          <div class="learn-lib-title" id="learnLibTitle">Библиотека учебников и курсов</div>
+          <div class="learn-lib-sub" id="learnLibSubtitle">Выберите книгу или найдите нужный дебют по всем учебникам</div>
+        </div>
+        <button type="button" class="learn-lib-close" id="learnLibraryClose" aria-label="Закрыть библиотеку">×</button>
+      </div>
+      <div class="learn-lib-search-row">
+        <div class="learn-lib-search-box">
+          <span class="learn-lib-search-ico" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="text" class="learn-lib-search-input" id="learnLibrarySearch" placeholder="Поиск по книгам, авторам, дебютам (например: Кол, e3-f4, летающие, Наумик)…" autocomplete="off" />
+          <button type="button" class="learn-chapter-search-clear" id="learnLibrarySearchClear" aria-label="Очистить поиск">×</button>
+        </div>
+      </div>
+      <div class="learn-lib-body" id="learnLibraryBody"></div>
+    </div>
   </div>
 
   <script>
@@ -6350,6 +6846,10 @@
           duoSecondaryAction: null,
           expandedBranches: new Set(),
           expandAllBranches: false,
+          chapterQuery: "",
+          libraryQuery: "",
+          libraryExpandedCourseId: null,
+          session: {},
           progress: {}
         }
       };
@@ -10234,12 +10734,14 @@
           primaryCourse.lessons.push(lessonObj);
         }
 
-        if (state.learn.lesson) {
-          const stillExists = primaryCourse.lessons.some((l) => l.id === state.learn.lessonId);
-          if (!stillExists && primaryCourse.lessons[0]) {
-            openLearnLesson(primaryCourse.id, primaryCourse.lessons[0].id);
+        if (state.learn.lesson && state.learn.course) {
+          const activeCourse = window.DRAUGHTS_COURSES.find((c) => c.id === state.learn.courseId) || primaryCourse;
+          const stillExists = (activeCourse.lessons || []).some((l) => l.id === state.learn.lessonId);
+          if (!stillExists && activeCourse.lessons && activeCourse.lessons[0]) {
+            openLearnLesson(activeCourse.id, activeCourse.lessons[0].id);
           } else {
             renderLearnLessonTabs();
+            updateLearnLibBadge();
           }
         }
       }
@@ -10701,6 +11203,8 @@
          13. РЕЖИМ «ОБУЧЕНИЕ» — ИНТЕРАКТИВНЫЕ КНИГИ И ДЕБЮТНЫЕ КУРСЫ
          ==================================================================== */
       const LEARN_PROGRESS_KEY = "tsukernik_learn_progress_v1";
+      const LEARN_SESSION_KEY = "tsukernik_learn_session_v1";
+      const lessonNodeIdsCache = new WeakMap();
 
       function loadLearnProgress() {
         try {
@@ -10715,6 +11219,36 @@
         try {
           localStorage.setItem(LEARN_PROGRESS_KEY, JSON.stringify(state.learn.progress || {}));
         } catch {}
+      }
+
+      function loadLearnSession() {
+        try {
+          const raw = localStorage.getItem(LEARN_SESSION_KEY);
+          const obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === "object" ? obj : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveLearnSession() {
+        try {
+          localStorage.setItem(LEARN_SESSION_KEY, JSON.stringify(state.learn.session || {}));
+        } catch {}
+      }
+
+      function createLearnStartEngine(lesson) {
+        const sp = lesson && lesson.startPos;
+        if (sp && Array.isArray(sp.white) && Array.isArray(sp.black)) {
+          return new RussianDraughtsEngine(
+            sp.white,
+            sp.black,
+            sp.whiteKings || [],
+            sp.blackKings || [],
+            sp.turn === "b" ? "b" : "w"
+          );
+        }
+        return createStandardEngine();
       }
 
       function getLearnRootId(lesson) {
@@ -10748,7 +11282,7 @@
         L.infoMap = new Map();
         L.mainLineIds = [];
 
-        const rootEng = createStandardEngine();
+        const rootEng = createLearnStartEngine(lesson);
 
         function walk(node, parentId, eng, ply, lastMove, isMain, branchTitle, mainAnchorId) {
           L.nodeMap.set(node.id, node);
@@ -10988,17 +11522,114 @@
         return set;
       }
 
+      function scrollChildIntoContainer(container, child, pad = 10) {
+        if (!container || !child) return;
+        const cRect = container.getBoundingClientRect();
+        const elRect = child.getBoundingClientRect();
+        if (elRect.top < cRect.top + pad) {
+          container.scrollTop += elRect.top - cRect.top - pad;
+        } else if (elRect.bottom > cRect.bottom - pad) {
+          container.scrollTop += elRect.bottom - cRect.bottom + pad;
+        }
+      }
+
+      function getLessonValidIds(lesson) {
+        if (!lesson || !lesson.tree) return new Set();
+        let cached = lessonNodeIdsCache.get(lesson.tree);
+        if (!cached) {
+          cached = collectLessonNodeIds(lesson.tree);
+          lessonNodeIdsCache.set(lesson.tree, cached);
+        }
+        return cached;
+      }
+
+      function getCourseProgressStats(course) {
+        const lessons = (course && course.lessons) || [];
+        let totalNodes = 0;
+        let visitedNodes = 0;
+        let passedLessons = 0;
+        for (const lesson of lessons) {
+          const validIds = getLessonValidIds(lesson);
+          totalNodes += validIds.size;
+          const prog = state.learn.progress && state.learn.progress[lesson.id];
+          if (prog) {
+            if (prog.quizPassed) passedLessons++;
+            if (Array.isArray(prog.visited)) {
+              for (const id of prog.visited) {
+                if (validIds.has(id)) visitedNodes++;
+              }
+            }
+          }
+        }
+        const pct = totalNodes > 0 ? Math.round((visitedNodes / totalNodes) * 100) : 0;
+        return { lessonCount: lessons.length, totalNodes, visitedNodes, passedLessons, pct };
+      }
+
+      function updateLearnLibBadge() {
+        const courses = Array.isArray(window.DRAUGHTS_COURSES) ? window.DRAUGHTS_COURSES : [];
+        const badge = $("learnLibCount");
+        if (badge) badge.textContent = String(courses.length);
+      }
+
+      function getFilteredCourseLessons(course, query) {
+        const lessons = (course && course.lessons) || [];
+        const q = String(query || "").trim().toLowerCase();
+        if (!q) return lessons.map((lesson, origIdx) => ({ lesson, origIdx }));
+        return lessons
+          .map((lesson, origIdx) => ({ lesson, origIdx }))
+          .filter(({ lesson }) => {
+            const hay = `${lesson.chapter || ""} ${lesson.title || ""} ${lesson.subtitle || ""} ${lesson.summary || ""}`.toLowerCase();
+            return hay.includes(q);
+          });
+      }
+
       function renderLearnLessonTabs() {
         const container = $("learnLessonTabs");
         const L = state.learn;
         if (!container || !L.course) return;
-        const lessons = L.course.lessons || [];
+        const filtered = getFilteredCourseLessons(L.course, L.chapterQuery);
+        const sig = `${L.course.id}|${(L.chapterQuery || "").trim().toLowerCase()}|${filtered.map((x) => x.lesson.id).join(",")}`;
+
+        if (container.dataset.sig === sig && container.children.length === filtered.length && filtered.length > 0) {
+          filtered.forEach(({ lesson, origIdx }, idx) => {
+            const btn = container.children[idx];
+            if (!btn) return;
+            const lessonRootId = getLearnRootId(lesson);
+            const prog = getLessonProg(lesson.id, lessonRootId);
+            const validIds = getLessonValidIds(lesson);
+            const total = validIds.size;
+            const visited = (prog.visited || []).filter((id) => validIds.has(id)).length;
+            const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
+            const isActive = lesson.id === L.lessonId;
+
+            btn.classList.toggle("active", isActive);
+            btn.classList.toggle("passed", Boolean(prog.quizPassed));
+            btn.setAttribute("aria-selected", isActive ? "true" : "false");
+
+            const numEl = btn.querySelector(".learn-lesson-num");
+            if (numEl) numEl.textContent = prog.quizPassed ? "✓" : String(origIdx + 1);
+            const pctEl = btn.querySelector(".learn-lesson-tab-pct");
+            if (pctEl) pctEl.textContent = prog.quizPassed ? "Пройден" : `${pct}%`;
+          });
+          return;
+        }
+
+        const prevScrollLeft = container.scrollLeft;
+        container.dataset.sig = sig;
         container.innerHTML = "";
 
-        lessons.forEach((lesson, idx) => {
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "learn-lesson-empty";
+          empty.textContent = `Ничего не найдено по запросу «${L.chapterQuery.trim()}»`;
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(({ lesson, origIdx }) => {
           const lessonRootId = getLearnRootId(lesson);
           const prog = getLessonProg(lesson.id, lessonRootId);
-          const validIds = collectLessonNodeIds(lesson.tree);
+          const validIds = getLessonValidIds(lesson);
           const total = validIds.size;
           const visited = (prog.visited || []).filter((id) => validIds.has(id)).length;
           const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
@@ -11012,7 +11643,7 @@
 
           const shortTitle = lesson.title.split(":")[0] || lesson.title;
           btn.innerHTML = `
-            <span class="learn-lesson-num">${prog.quizPassed ? "✓" : (idx + 1)}</span>
+            <span class="learn-lesson-num">${prog.quizPassed ? "✓" : (origIdx + 1)}</span>
             <span class="learn-lesson-tab-text">
               <span class="learn-lesson-tab-chapter">${escapeHtml(lesson.chapter)}</span>
               <span class="learn-lesson-tab-name">${escapeHtml(shortTitle)}</span>
@@ -11026,16 +11657,166 @@
           });
           container.appendChild(btn);
         });
+        container.scrollLeft = prevScrollLeft;
+      }
+
+      function openLearnLibraryModal() {
+        const modal = $("learnLibraryModal");
+        if (!modal) return;
+        hideDuoTermPopover();
+        state.learn.libraryQuery = "";
+        const inp = $("learnLibrarySearch");
+        if (inp) inp.value = "";
+        const clr = $("learnLibrarySearchClear");
+        if (clr) clr.classList.remove("visible");
+        renderLearnLibraryModal();
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        if (inp) setTimeout(() => inp.focus(), 20);
+      }
+
+      function closeLearnLibraryModal() {
+        const modal = $("learnLibraryModal");
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      function renderLearnLibraryModal() {
+        const body = $("learnLibraryBody");
+        if (!body) return;
+        const courses = Array.isArray(window.DRAUGHTS_COURSES) ? window.DRAUGHTS_COURSES : [];
+        const L = state.learn;
+        const q = String(L.libraryQuery || "").trim().toLowerCase();
+
+        const totalLessonsAll = courses.reduce((s, c) => s + ((c.lessons && c.lessons.length) || 0), 0);
+        const subEl = $("learnLibSubtitle");
+        if (subEl) {
+          const bWord = courses.length === 1 ? "книга" : (courses.length >= 2 && courses.length <= 4 ? "книги" : "книг");
+          subEl.textContent = `${courses.length} ${bWord} · ${totalLessonsAll} глав — выберите учебник или найдите нужный дебют`;
+        }
+
+        body.innerHTML = "";
+        const grid = document.createElement("div");
+        grid.className = "learn-lib-grid";
+
+        let renderedCards = 0;
+        courses.forEach((course, cIdx) => {
+          const bookHay = `${course.title || ""} ${course.authors || ""} ${course.description || ""} ${course.category || ""}`.toLowerCase();
+          const bookMatches = !q || bookHay.includes(q);
+          const matchingLessons = q ? getFilteredCourseLessons(course, q) : (course.lessons || []).map((lesson, origIdx) => ({ lesson, origIdx }));
+
+          if (q && !bookMatches && matchingLessons.length === 0) return;
+          renderedCards++;
+
+          const stats = getCourseProgressStats(course);
+          const isActive = course.id === L.courseId;
+          const savedLessonId = L.session && L.session.lastLessonByCourse && L.session.lastLessonByCourse[course.id];
+          const resumeLesson = (course.lessons || []).find((l) => l.id === savedLessonId) || (course.lessons && course.lessons[0]);
+          const isTocOpen = (q && matchingLessons.length > 0 && !bookMatches)
+            || (q && matchingLessons.length > 0 && matchingLessons.length <= 12)
+            || L.libraryExpandedCourseId === course.id;
+
+          const card = document.createElement("div");
+          card.className = `learn-lib-card${isActive ? " is-active" : ""}`;
+          card.dataset.accent = String(cIdx % 4);
+
+          const descText = course.description || course.category || "Интерактивный шашечный учебник с деревом вариантов и проверкой ходов.";
+          card.innerHTML = `
+            <div class="learn-lib-card-top">
+              <div style="min-width:0;">
+                <div class="learn-lib-card-title">${escapeHtml(course.title)}</div>
+                <div class="learn-lib-card-authors">${escapeHtml(course.authors || "")}${course.year ? ` · ${escapeHtml(course.year)}` : ""}</div>
+              </div>
+              ${isActive ? `<span class="learn-lib-active-tag">Открыта</span>` : ""}
+            </div>
+            <p class="learn-lib-card-desc">${escapeHtml(descText)}</p>
+            <div class="learn-lib-card-stats">
+              <span>${stats.lessonCount} глав · ${stats.totalNodes.toLocaleString("ru-RU")} позиций</span>
+              <span>Изучено ${stats.pct}%${stats.passedLessons > 0 ? ` · ✓ ${stats.passedLessons}` : ""}</span>
+            </div>
+            <div class="learn-lib-prog-track"><div class="learn-lib-prog-fill" style="width:${stats.pct}%"></div></div>
+          `;
+
+          const actions = document.createElement("div");
+          actions.className = "learn-lib-card-actions";
+
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = isActive ? "btn" : "btn btn-primary";
+          openBtn.textContent = isActive
+            ? "Продолжить текущую"
+            : (savedLessonId && resumeLesson ? `Продолжить: ${(resumeLesson.title.split(":")[0] || resumeLesson.title).slice(0, 22)}` : "Открыть книгу");
+          openBtn.addEventListener("click", () => {
+            const targetLessonId = (resumeLesson && resumeLesson.id) || (course.lessons && course.lessons[0] && course.lessons[0].id);
+            closeLearnLibraryModal();
+            if (targetLessonId) openLearnLesson(course.id, targetLessonId);
+          });
+          actions.appendChild(openBtn);
+
+          const tocBtn = document.createElement("button");
+          tocBtn.type = "button";
+          tocBtn.className = "btn";
+          tocBtn.textContent = isTocOpen
+            ? `Скрыть главы (${matchingLessons.length}) ▴`
+            : `Оглавление (${matchingLessons.length}) ▾`;
+          tocBtn.addEventListener("click", () => {
+            L.libraryExpandedCourseId = L.libraryExpandedCourseId === course.id ? null : course.id;
+            renderLearnLibraryModal();
+          });
+          actions.appendChild(tocBtn);
+          card.appendChild(actions);
+
+          if (isTocOpen && matchingLessons.length > 0) {
+            const toc = document.createElement("div");
+            toc.className = "learn-lib-toc";
+            matchingLessons.forEach(({ lesson, origIdx }) => {
+              const validIds = getLessonValidIds(lesson);
+              const prog = state.learn.progress && state.learn.progress[lesson.id];
+              const visited = prog && Array.isArray(prog.visited) ? prog.visited.filter((id) => validIds.has(id)).length : 0;
+              const pct = validIds.size > 0 ? Math.round((visited / validIds.size) * 100) : 0;
+              const isCur = isActive && lesson.id === L.lessonId;
+
+              const item = document.createElement("button");
+              item.type = "button";
+              item.className = `learn-lib-toc-item${isCur ? " is-cur" : ""}`;
+              item.innerHTML = `
+                <span class="learn-lib-toc-name">${origIdx + 1}. ${escapeHtml(lesson.title)}</span>
+                <span class="learn-lib-toc-meta">${prog && prog.quizPassed ? "✓" : `${pct}%`}</span>
+              `;
+              item.addEventListener("click", () => {
+                closeLearnLibraryModal();
+                openLearnLesson(course.id, lesson.id);
+              });
+              toc.appendChild(item);
+            });
+            card.appendChild(toc);
+          }
+
+          grid.appendChild(card);
+        });
+
+        if (renderedCards === 0) {
+          body.innerHTML = `<div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px;">По запросу «${escapeHtml(L.libraryQuery.trim())}» книги или главы не найдены.</div>`;
+        } else {
+          body.appendChild(grid);
+        }
       }
 
       function initLearnModule() {
         const courses = Array.isArray(window.DRAUGHTS_COURSES) ? window.DRAUGHTS_COURSES : [];
         if (courses.length === 0) return;
         state.learn.progress = loadLearnProgress();
-        const firstCourse = courses[0];
-        const firstLesson = firstCourse.lessons && firstCourse.lessons[0];
-        if (firstLesson) {
-          openLearnLesson(firstCourse.id, firstLesson.id);
+        state.learn.session = loadLearnSession();
+        updateLearnLibBadge();
+
+        const savedCourseId = state.learn.session.lastCourseId;
+        const targetCourse = courses.find((c) => c.id === savedCourseId) || courses[0];
+        const savedLessonId = state.learn.session.lastLessonByCourse && state.learn.session.lastLessonByCourse[targetCourse.id];
+        const targetLesson = (targetCourse.lessons || []).find((l) => l.id === savedLessonId)
+          || (targetCourse.lessons && targetCourse.lessons[0]);
+        if (targetLesson) {
+          openLearnLesson(targetCourse.id, targetLesson.id);
         }
       }
 
@@ -11049,6 +11830,14 @@
         hideDuoSheet();
         hideDuoTermPopover();
         const L = state.learn;
+        const switchedBook = L.courseId && L.courseId !== course.id;
+        if (switchedBook) {
+          L.chapterQuery = "";
+          const chInp = $("learnChapterSearch");
+          if (chInp) chInp.value = "";
+          const chClr = $("learnChapterSearchClear");
+          if (chClr) chClr.classList.remove("visible");
+        }
         if (L.quizAutoTimer) { clearTimeout(L.quizAutoTimer); L.quizAutoTimer = null; }
         const rootId = getLearnRootId(lesson);
         L.courseId = course.id;
@@ -11068,9 +11857,28 @@
         L.expandedBranches = new Set();
         L.expandAllBranches = false;
 
+        if (!L.session || typeof L.session !== "object") L.session = {};
+        if (!L.session.lastLessonByCourse || typeof L.session.lastLessonByCourse !== "object") {
+          L.session.lastLessonByCourse = {};
+        }
+        L.session.lastCourseId = course.id;
+        L.session.lastLessonByCourse[course.id] = lesson.id;
+        saveLearnSession();
+
         buildLearnLessonIndex(lesson);
         markLearnVisited(rootId);
         renderLearnView();
+        if (switchedBook) {
+          const tabsEl = $("learnLessonTabs");
+          if (tabsEl) {
+            const activeTab = tabsEl.querySelector(".learn-lesson-tab.active");
+            if (activeTab) {
+              tabsEl.scrollLeft = Math.max(0, activeTab.offsetLeft - 12);
+            } else {
+              tabsEl.scrollLeft = 0;
+            }
+          }
+        }
         if (L.mode === "quiz") {
           maybeAutoPlayLearnOpponent();
         }
@@ -11132,8 +11940,9 @@
           animateMoveGhost($("learnBoardGrid"), nextInfo.lastMove.startSq, nextInfo.lastMove.endSq, movingPiece);
         }
 
-        const curBtn = $("learnTreeBody")?.querySelector(`.learn-mv-btn[data-nid="${nodeId}"]`);
-        if (curBtn) curBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
+        const treeBody = $("learnTreeBody");
+        const curBtn = treeBody?.querySelector(`.learn-mv-btn[data-nid="${nodeId}"]`);
+        if (treeBody && curBtn) scrollChildIntoContainer(treeBody, curBtn);
       }
 
       function stepLearnForward() {
@@ -11608,8 +12417,12 @@
         const curInfo = L.infoMap.get(L.currentId);
         if (!curNode || !curInfo) return;
 
-        $("learnCourseMeta").textContent = `${L.course.title} · ${L.course.authors} · ${L.lesson.chapter}`;
+        const courseMetaStr = `${L.course.title} · ${L.course.authors} · ${L.lesson.chapter}`;
+        $("learnCourseMeta").textContent = courseMetaStr;
+        $("learnCourseMeta").title = courseMetaStr;
         $("learnLessonTitle").textContent = L.lesson.title;
+        $("learnLessonTitle").title = L.lesson.title;
+        updateLearnLibBadge();
         $("btnLearnModeStudy").classList.toggle("active", L.mode === "study");
         $("btnLearnModeQuiz").classList.toggle("active", L.mode === "quiz");
         renderLearnLessonTabs();
@@ -11617,7 +12430,7 @@
         const eng = curInfo.engine;
         $("learnTurnDot").className = `turn-dot ${eng.turn === "w" ? "white" : "black"}`;
         $("learnTurnLabel").textContent = curInfo.ply === 0
-          ? "Начальная позиция · Ход белых"
+          ? `${L.lesson.startPos ? "Стартовая позиция" : "Начальная позиция"} · ${eng.turn === "w" ? "Ход белых" : "Ход чёрных"}`
           : `${curInfo.moveLabel} · ${eng.turn === "w" ? "Ход белых" : "Ход чёрных"}`;
         $("learnPlyBadge").textContent = `Полуход ${curInfo.ply}`;
 
@@ -11722,7 +12535,7 @@
         $("btnFreeSetupToggle").classList.remove("btn-primary");
         $("freePlayMode").value = "none";
 
-        const eng = createStandardEngine();
+        const eng = createLearnStartEngine(L.lesson);
         const history = [eng.clone()];
         const moves = [];
         for (let i = 1; i < pathIds.length; i++) {
@@ -11764,7 +12577,7 @@
         const L = state.learn;
         if (!L.lesson) return;
         const pathIds = getLearnPathToNode(L.currentId);
-        const eng = createStandardEngine();
+        const eng = createLearnStartEngine(L.lesson);
         const history = [eng.clone()];
         const moves = [];
         for (let i = 1; i < pathIds.length; i++) {
@@ -11789,7 +12602,7 @@
         p.activeIdf = { id: 0, t: "m", name: L.lesson.title, moves: moves.map((m) => m.notation) };
         p.playerSide = L.flipped ? "b" : "w";
         p.flipped = p.playerSide === "b";
-        p.startEngine = createStandardEngine();
+        p.startEngine = createLearnStartEngine(L.lesson);
         p.engine = eng.clone();
         p.history = history;
         p.moves = moves;
@@ -11845,6 +12658,39 @@
         });
         $("btnLearnModeStudy").addEventListener("click", () => setLearnMode("study"));
         $("btnLearnModeQuiz").addEventListener("click", () => setLearnMode("quiz"));
+        $("btnLearnOpenLibrary")?.addEventListener("click", openLearnLibraryModal);
+        $("btnLearnBookMetaTrigger")?.addEventListener("click", openLearnLibraryModal);
+        $("btnLearnBookMetaTrigger")?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLearnLibraryModal(); }
+        });
+        $("learnLibraryClose")?.addEventListener("click", closeLearnLibraryModal);
+        $("learnLibraryModal")?.addEventListener("click", (e) => {
+          if (e.target === $("learnLibraryModal")) closeLearnLibraryModal();
+        });
+        $("learnLibrarySearch")?.addEventListener("input", (e) => {
+          state.learn.libraryQuery = e.target.value || "";
+          $("learnLibrarySearchClear")?.classList.toggle("visible", state.learn.libraryQuery.length > 0);
+          renderLearnLibraryModal();
+        });
+        $("learnLibrarySearchClear")?.addEventListener("click", () => {
+          state.learn.libraryQuery = "";
+          const inp = $("learnLibrarySearch");
+          if (inp) { inp.value = ""; inp.focus(); }
+          $("learnLibrarySearchClear")?.classList.remove("visible");
+          renderLearnLibraryModal();
+        });
+        $("learnChapterSearch")?.addEventListener("input", (e) => {
+          state.learn.chapterQuery = e.target.value || "";
+          $("learnChapterSearchClear")?.classList.toggle("visible", state.learn.chapterQuery.length > 0);
+          renderLearnLessonTabs();
+        });
+        $("learnChapterSearchClear")?.addEventListener("click", () => {
+          state.learn.chapterQuery = "";
+          const inp = $("learnChapterSearch");
+          if (inp) { inp.value = ""; inp.focus(); }
+          $("learnChapterSearchClear")?.classList.remove("visible");
+          renderLearnLessonTabs();
+        });
         $("btnLearnFirst").addEventListener("click", () => jumpLearnNode(getLearnRootId(), false));
         $("btnLearnPrev").addEventListener("click", stepLearnBack);
         $("btnLearnNext").addEventListener("click", stepLearnForward);
@@ -12412,6 +13258,10 @@
 
         // Горячие клавиши (решатель + реплей + анализ)
         document.addEventListener("keydown", (e) => {
+          if ($("learnLibraryModal")?.classList.contains("open")) {
+            if (e.key === "Escape") { closeLearnLibraryModal(); return; }
+            return;
+          }
           const tag = document.activeElement?.tagName;
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
           if ($("confirmModal").classList.contains("open")) {
